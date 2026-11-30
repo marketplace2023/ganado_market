@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Megaphone,
   Settings,
+  KeyRound,
   ClipboardList,
   Flag,
   History,
@@ -64,6 +65,7 @@ export function AdminLayout() {
       items: [
         { title: "Historial", href: "/historial", icon: History },
         { title: "Configuración", href: "/configuracion", icon: Settings },
+        { title: "Mi cuenta", href: "/mi-cuenta", icon: KeyRound },
       ],
     },
   ]

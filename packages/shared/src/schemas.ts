@@ -88,6 +88,17 @@ export const updateProfileDto = z.object({
 })
 export type UpdateProfileDto = z.infer<typeof updateProfileDto>
 
+export const changePasswordDto = z
+  .object({
+    currentPassword: z.string().min(1, "Escribe tu contraseña actual"),
+    newPassword: z.string().min(8, "Mínimo 8 caracteres").max(255),
+  })
+  .refine((d) => d.newPassword !== d.currentPassword, {
+    message: "La nueva contraseña debe ser distinta de la actual",
+    path: ["newPassword"],
+  })
+export type ChangePasswordDto = z.infer<typeof changePasswordDto>
+
 // ─── Fincas ──────────────────────────────────────────────────────────────────
 
 export const fincaDto = z.object({

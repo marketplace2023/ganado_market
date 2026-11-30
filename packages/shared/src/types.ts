@@ -235,6 +235,47 @@ export type Servicio = {
   userEmail?: string | null
 }
 
+/** Panel "Mi cuenta" del comprador. */
+export type CuentaResumen = {
+  favoritos: number
+  pujasActivas: number
+  pujasGanando: number
+  consultas: number
+  consultasRespondidas: number
+  solicitudesActivas: number
+}
+
+/** Un lote en el que el usuario pujó, con su situación actual. */
+export type MiPuja = {
+  loteId: number
+  orden: number
+  subastaTitle: string
+  subastaSlug: string
+  subastaStatus: SubastaStatus
+  endsAt: string
+  anuncioTitle: string
+  anuncioSlug: string
+  thumbnailUrl: string | null
+  miMejorPujaUsd: number
+  mejorPujaUsd: number
+  pujasCount: number
+  /** true si la puja más alta (y más antigua a igual monto) es del usuario. */
+  ganando: boolean
+}
+
+/** Una consulta que el usuario envió a un ganadero. */
+export type MiConsulta = {
+  id: number
+  message: string
+  status: ConsultaStatus
+  createdAt: string
+  anuncioTitle: string
+  anuncioSlug: string
+  anuncioStatus: AnuncioStatus
+  fincaName: string | null
+  thumbnailUrl: string | null
+}
+
 export type GanaderoStats = {
   anunciosPublicados: number
   anunciosPendientes: number

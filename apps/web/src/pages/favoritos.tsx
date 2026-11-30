@@ -1,25 +1,27 @@
 import { useQuery } from "@tanstack/react-query"
 import type { AnuncioCard } from "@workspace/shared"
+import { buttonVariants } from "@workspace/ui/components/button"
 import { EmptyState } from "@workspace/ui/components/dashboard-shell"
 import { Heart } from "lucide-react"
-import { Link, Navigate } from "react-router"
+import { Link } from "react-router"
 import { AnuncioGrid, AnuncioGridSkeleton } from "@/components/anuncio-card"
+import { CuentaHeader } from "@/components/cuenta-layout"
 import { api, useAuth } from "@/lib/api"
 
+/** Mi cuenta → Favoritos (el layout ya exige sesión). */
 export function FavoritosPage() {
-  const { user, isLoading: authLoading } = useAuth()
+  const { user } = useAuth()
   const { data, isLoading } = useQuery({
     queryKey: ["favoritos", "list", user?.id],
     queryFn: () => api.get<AnuncioCard[]>("/favoritos"),
     enabled: Boolean(user),
   })
-  if (!authLoading && !user) return <Navigate to="/ingresar" state={{ from: "/favoritos" }} replace />
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Mis favoritos</h1>
-      {isLoading || authLoading ? (
-        <AnuncioGridSkeleton count={4} />
+    <>
+      <CuentaHeader title="Mis favoritos" description="Los anuncios que guardaste con el corazón." />
+      {isLoading ? (
+        <AnuncioGridSkeleton count={3} />
       ) : data?.length ? (
         <AnuncioGrid items={data} />
       ) : (
@@ -27,9 +29,9 @@ export function FavoritosPage() {
           icon={Heart}
           title="Aún no guardas anuncios"
           description="Toca el corazón en cualquier anuncio para guardarlo aquí."
-          action={<Link to="/ganado" className="text-sm font-medium text-primary hover:underline">Explorar ganado</Link>}
+          action={<Link to="/ganado" className={buttonVariants()}>Explorar ganado</Link>}
         />
       )}
-    </div>
+    </>
   )
 }

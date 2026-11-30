@@ -3,6 +3,7 @@ import { adminRoutes } from "#modules/admin/routes.ts"
 import { anunciosRoutes } from "#modules/anuncios/routes.ts"
 import { authRoutes } from "#modules/auth/routes.ts"
 import { catalogoRoutes } from "#modules/catalogo/routes.ts"
+import { cuentaRoutes } from "#modules/cuenta/routes.ts"
 import { denunciasRoutes } from "#modules/denuncias/routes.ts"
 import { favoritosRoutes } from "#modules/favoritos/routes.ts"
 import { fincasRoutes } from "#modules/fincas/routes.ts"
@@ -50,6 +51,7 @@ export function createApp({ netlify = false } = {}) {
   app.route("/solicitudes", solicitudesRoutes)
   app.route("/denuncias", denunciasRoutes)
   app.route("/favoritos", favoritosRoutes)
+  app.route("/me", cuentaRoutes)
   app.route("/media", createMediaRoutes(netlify))
   app.route("/ganadero", ganaderoRoutes)
   app.route("/admin", adminRoutes)

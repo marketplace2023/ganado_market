@@ -2,7 +2,7 @@ import { ESTADOS_GANADEROS, estadoName, whatsappUrl } from "@workspace/shared"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Logo } from "@workspace/ui/components/logo"
 import { cn } from "cn"
-import { ClipboardList, Heart, LogOut, Menu, Plus, User, X } from "lucide-react"
+import { Heart, LogOut, Menu, Plus, User, UserRound, X } from "lucide-react"
 import { useState } from "react"
 import { Link, NavLink, Outlet, useNavigate } from "react-router"
 import { GANADERO_URL, useAuth, useSettings } from "@/lib/api"
@@ -46,13 +46,12 @@ export function SiteLayout() {
           <div className="ml-auto hidden items-center gap-2 lg:flex">
             {user ? (
               <>
-                <Link to="/favoritos" className={buttonVariants({ variant: "ghost", size: "sm" })} title="Favoritos">
-                  <Heart /> <span className="hidden xl:inline">Favoritos</span>
+                <Link to="/mi-cuenta/favoritos" className={buttonVariants({ variant: "ghost", size: "icon-sm" })} title="Favoritos" aria-label="Favoritos">
+                  <Heart />
                 </Link>
-                <Link to="/mis-solicitudes" className={buttonVariants({ variant: "ghost", size: "sm" })} title="Mis solicitudes">
-                  <ClipboardList /> <span className="hidden xl:inline">Mis solicitudes</span>
+                <Link to="/mi-cuenta" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  <UserRound /> Mi cuenta
                 </Link>
-                <span className="text-sm text-muted-foreground">Hola, {user.name.split(" ")[0]}</span>
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -70,9 +69,16 @@ export function SiteLayout() {
                 <User /> Ingresar
               </Link>
             )}
-            <a href={`${GANADERO_URL}/registro`} className={cn(buttonVariants({ size: "lg" }), "h-10 px-3.5")}>
-              <Plus /> Vender ganado
-            </a>
+            {user ? (
+              // Con sesión: "Quiero vender" convierte la misma cuenta (evita el correo duplicado).
+              <Link to="/mi-cuenta" className={cn(buttonVariants({ size: "lg" }), "h-10 px-3.5")}>
+                <Plus /> Vender ganado
+              </Link>
+            ) : (
+              <a href={`${GANADERO_URL}/registro`} className={cn(buttonVariants({ size: "lg" }), "h-10 px-3.5")}>
+                <Plus /> Vender ganado
+              </a>
+            )}
           </div>
           <button
             type="button"
@@ -94,11 +100,8 @@ export function SiteLayout() {
               ))}
               {user ? (
                 <>
-                  <NavLink to="/favoritos" className={navLink}>
-                    Favoritos
-                  </NavLink>
-                  <NavLink to="/mis-solicitudes" className={navLink}>
-                    Mis solicitudes
+                  <NavLink to="/mi-cuenta" className={navLink}>
+                    Mi cuenta
                   </NavLink>
                   <button className="px-3 py-2 text-left text-sm text-foreground/70" onClick={logout}>
                     Cerrar sesión
@@ -110,12 +113,15 @@ export function SiteLayout() {
                 </NavLink>
               )}
             </nav>
-            <a
-              href={`${GANADERO_URL}/registro`}
-              className={cn(buttonVariants({ size: "lg" }), "mt-3 w-full")}
-            >
-              <Plus /> Vender ganado
-            </a>
+            {user ? (
+              <Link to="/mi-cuenta" className={cn(buttonVariants({ size: "lg" }), "mt-3 w-full")}>
+                <Plus /> Vender ganado
+              </Link>
+            ) : (
+              <a href={`${GANADERO_URL}/registro`} className={cn(buttonVariants({ size: "lg" }), "mt-3 w-full")}>
+                <Plus /> Vender ganado
+              </a>
+            )}
           </div>
         )}
       </header>

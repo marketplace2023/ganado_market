@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query"
 import { ROLE_LABEL, updateProfileDto, type AuthUser } from "@workspace/shared"
+import { ChangePasswordForm } from "@workspace/ui/components/auth-forms"
 import { Button } from "@workspace/ui/components/button"
 import { PageHeader } from "@workspace/ui/components/dashboard-shell"
 import { FormField } from "@workspace/ui/components/form-field"
@@ -34,15 +35,22 @@ export function PerfilPage() {
   return (
     <>
       <PageHeader title="Mi perfil" description={`${user?.email} · ${user?.roles.map((r) => ROLE_LABEL[r]).join(", ")}`} />
-      <form onSubmit={submit} noValidate className="max-w-lg space-y-4 rounded-xl border bg-card p-5">
-        <FormField label="Nombre y apellido" error={errors.name}>
-          <Input value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
-        </FormField>
-        <FormField label="Teléfono / WhatsApp" error={errors.phone}>
-          <Input inputMode="tel" value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} />
-        </FormField>
-        <Button type="submit" disabled={save.isPending}>Guardar</Button>
-      </form>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <form onSubmit={submit} noValidate className="space-y-4 rounded-xl border bg-card p-5">
+          <p className="font-semibold">Datos personales</p>
+          <FormField label="Nombre y apellido" error={errors.name}>
+            <Input value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
+          </FormField>
+          <FormField label="Teléfono / WhatsApp" error={errors.phone}>
+            <Input inputMode="tel" value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} />
+          </FormField>
+          <Button type="submit" disabled={save.isPending}>Guardar</Button>
+        </form>
+        <div className="rounded-xl border bg-card p-5">
+          <p className="mb-4 font-semibold">Cambiar contraseña</p>
+          <ChangePasswordForm onSubmit={(dto) => api.put("/me/password", dto)} />
+        </div>
+      </div>
     </>
   )
 }

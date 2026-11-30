@@ -1,10 +1,12 @@
 import * as React from "react"
 import {
   ApiError,
+  changePasswordDto,
   issuesToFieldErrors,
   loginDto,
   registerDto,
   resetPasswordDto,
+  type ChangePasswordDto,
   type LoginDto,
   type RegisterDto,
   type ResetPasswordDto,
@@ -87,7 +89,7 @@ function useFormState<T extends Record<string, string>>(initial: T) {
       setPending(false)
     }
   }
-  return { values, errors, setErrors, formError, pending, bind, run }
+  return { values, setValues, errors, setErrors, formError, pending, bind, run }
 }
 
 function FormAlert({ message }: { message: string | null }) {
@@ -350,6 +352,50 @@ export function ResetPasswordForm({
       </FormField>
       <Button type="submit" size="lg" className="h-10 w-full" disabled={f.pending}>
         {f.pending ? "Guardando…" : "Guardar contraseña"}
+      </Button>
+    </form>
+  )
+}
+
+/** Cambiar contraseña conociendo la actual (perfil del comprador, del ganadero y del admin). */
+export function ChangePasswordForm({ onSubmit }: { onSubmit: (dto: ChangePasswordDto) => Promise<unknown> }) {
+  const f = useFormState({ currentPassword: "", newPassword: "", confirm: "" })
+  const [done, setDone] = React.useState(false)
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setDone(false)
+    const parsed = changePasswordDto.safeParse(f.values)
+    const errors = parsed.success ? {} : issuesToFieldErrors(parsed.error.issues)
+    if (f.values.confirm !== f.values.newPassword) errors.confirm = "Las contraseñas no coinciden"
+    if (!parsed.success || errors.confirm) return f.setErrors(errors)
+    f.setErrors({})
+    f.run(async () => {
+      await onSubmit(parsed.data)
+      f.setValues({ currentPassword: "", newPassword: "", confirm: "" })
+      setDone(true)
+    })
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4" noValidate>
+      <FormAlert message={f.formError} />
+      {done && (
+        <p className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5 text-sm text-primary">
+          Contraseña actualizada. Úsala la próxima vez que ingreses.
+        </p>
+      )}
+      <FormField label="Contraseña actual" htmlFor="currentPassword" error={f.errors.currentPassword}>
+        <Input type="password" autoComplete="current-password" {...f.bind("currentPassword")} />
+      </FormField>
+      <FormField label="Nueva contraseña" htmlFor="newPassword" error={f.errors.newPassword} hint="Mínimo 8 caracteres">
+        <Input type="password" autoComplete="new-password" {...f.bind("newPassword")} />
+      </FormField>
+      <FormField label="Repite la nueva contraseña" htmlFor="confirm" error={f.errors.confirm}>
+        <Input type="password" autoComplete="new-password" {...f.bind("confirm")} />
+      </FormField>
+      <Button type="submit" disabled={f.pending}>
+        {f.pending ? "Guardando…" : "Cambiar contraseña"}
       </Button>
     </form>
   )

@@ -27,6 +27,7 @@ import { useState, type FormEvent } from "react"
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { ContactoSolicitud } from "@/components/contacto-solicitud"
+import { CuentaHeader } from "@/components/cuenta-layout"
 import { api, useAuth, useEspecies } from "@/lib/api"
 
 // ─── Listado público ─────────────────────────────────────────────────────────
@@ -126,7 +127,7 @@ export function NuevaSolicitudPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["solicitudes"] })
       toast.success("¡Solicitud publicada! Los ganaderos podrán contactarte por WhatsApp.")
-      navigate("/mis-solicitudes")
+      navigate("/mi-cuenta/solicitudes")
     },
     onError: (e) => {
       if (e instanceof ApiError) setErrors(e.fieldErrors())
@@ -245,14 +246,15 @@ export function MisSolicitudesPage() {
     },
     onError: (e) => toast.error(e.message),
   })
-  if (!authLoading && !user) return <Navigate to="/ingresar" state={{ from: "/mis-solicitudes" }} replace />
+  if (!authLoading && !user) return <Navigate to="/ingresar" state={{ from: "/mi-cuenta/solicitudes" }} replace />
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex items-end justify-between gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">Mis solicitudes</h1>
-        <Link to="/solicitudes/nueva" className={buttonVariants()}><Plus /> Nueva</Link>
-      </div>
+    <div>
+      <CuentaHeader
+        title="Mis solicitudes"
+        description="Lo que publicaste buscando ganado y cuántos ganaderos pidieron tu contacto."
+        actions={<Link to="/solicitudes/nueva" className={buttonVariants()}><Plus /> Nueva</Link>}
+      />
       {isLoading ? null : data?.length ? (
         <div className="space-y-3">
           {data.map((s) => {

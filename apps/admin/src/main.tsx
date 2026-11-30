@@ -12,6 +12,7 @@ import { CatalogoPage } from "@/pages/catalogo"
 import { DenunciasPage } from "@/pages/denuncias"
 import { HistorialPage } from "@/pages/historial"
 import { ConfiguracionPage } from "@/pages/configuracion"
+import { MiCuentaPage } from "@/pages/mi-cuenta"
 import { DashboardPage } from "@/pages/dashboard"
 import { FincasPage } from "@/pages/fincas"
 import { LoginPage, RecuperarPage, RestablecerPage } from "@/pages/login"
@@ -48,6 +49,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="historial" element={<HistorialPage />} />
               <Route path="catalogo" element={<CatalogoPage />} />
               <Route path="configuracion" element={<ConfiguracionPage />} />
+              <Route path="mi-cuenta" element={<MiCuentaPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

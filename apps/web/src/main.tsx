@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Toaster } from "@workspace/ui/components/sonner"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
-import { BrowserRouter, Route, Routes, useLocation } from "react-router"
+import { BrowserRouter, Route, Routes, useLocation, Navigate } from "react-router"
 import { useEffect } from "react"
 
 import "@workspace/ui/globals.css"
@@ -12,6 +12,8 @@ import { AnuncioPage } from "@/pages/anuncio"
 import { LoginPage, RecuperarPage, RegistroPage, RestablecerPage } from "@/pages/auth"
 import { CatalogoPage } from "@/pages/catalogo"
 import { FavoritosPage } from "@/pages/favoritos"
+import { CuentaConsultasPage, CuentaPerfilPage, CuentaPujasPage, CuentaResumenPage } from "@/pages/cuenta"
+import { CuentaLayout } from "@/components/cuenta-layout"
 import { FincaPage } from "@/pages/finca"
 import { FincasPage } from "@/pages/fincas"
 import { HomePage } from "@/pages/home"
@@ -54,10 +56,18 @@ createRoot(document.getElementById("root")!).render(
               <Route path="subastas" element={<SubastasPage />} />
               <Route path="subastas/:slug" element={<SubastaPage />} />
               <Route path="servicios" element={<ServiciosPage />} />
-              <Route path="favoritos" element={<FavoritosPage />} />
+              <Route path="favoritos" element={<Navigate to="/mi-cuenta/favoritos" replace />} />
               <Route path="solicitudes" element={<SolicitudesPage />} />
               <Route path="solicitudes/nueva" element={<NuevaSolicitudPage />} />
-              <Route path="mis-solicitudes" element={<MisSolicitudesPage />} />
+              <Route path="mis-solicitudes" element={<Navigate to="/mi-cuenta/solicitudes" replace />} />
+              <Route path="mi-cuenta" element={<CuentaLayout />}>
+                <Route index element={<CuentaResumenPage />} />
+                <Route path="favoritos" element={<FavoritosPage />} />
+                <Route path="pujas" element={<CuentaPujasPage />} />
+                <Route path="consultas" element={<CuentaConsultasPage />} />
+                <Route path="solicitudes" element={<MisSolicitudesPage />} />
+                <Route path="perfil" element={<CuentaPerfilPage />} />
+              </Route>
               <Route path="terminos" element={<TerminosPage />} />
               <Route path="privacidad" element={<PrivacidadPage />} />
               <Route path="contacto" element={<ContactoPage />} />
