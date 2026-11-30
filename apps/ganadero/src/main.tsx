@@ -17,6 +17,9 @@ import { FincaFormPage, FincasPage } from "@/pages/fincas"
 import { PerfilPage } from "@/pages/perfil"
 import { SubastaEditorPage, SubastasPage } from "@/pages/subastas"
 
+/** "/" en desarrollo, "/ganadero" en el sitio único de Netlify. */
+const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/$/, "") || "/"
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: false, retry: 1 } },
 })
@@ -25,7 +28,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={ROUTER_BASENAME}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/registro" element={<RegistroPage />} />

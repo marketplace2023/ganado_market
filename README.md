@@ -124,30 +124,30 @@ en la consola del API (útil en desarrollo). En producción configura `SMTP_*` y
 
 ## Despliegue
 
-La web pública aloja el API de Hono en Netlify Functions. Ganadero y Administración conservan su
-propio sitio y consultan el mismo API. PostgreSQL puede estar en Neon y los archivos nuevos en Cloudinary.
+Todo el monorepo se publica como **un solo sitio de Netlify**:
 
-Importa el repositorio tres veces en el **mismo equipo** de Netlify. Usa `apps/web`,
-`apps/ganadero` y `apps/admin` como **Package directory** de cada proyecto. Deja el **Base directory**
-sin configurar para que npm pueda instalar los workspaces desde la raíz.
-
-| Proyecto | Variables de compilación |
+| Ruta | App |
 | --- | --- |
-| Web | `VITE_GANADERO_URL` con el origen HTTPS del panel ganadero. |
-| Ganadero y Administración | `NETLIFY_API_ORIGIN` con el origen HTTPS de la web pública, por ejemplo `https://tu-web.netlify.app`. `VITE_WEB_URL` puede apuntar a un dominio público distinto del que recibe las peticiones del API. |
+| `/` | Marketplace público (`apps/web`) |
+| `/ganadero` | Panel del ganadero (`apps/ganadero`) |
+| `/admin` | Panel de administración (`apps/admin`) |
+| `/api` | API de Hono como Netlify Function (`apps/api`) |
 
-En el proyecto web, configura `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`,
-`WEB_URL`, `GANADERO_URL`, `ADMIN_URL`, `CLOUDINARY_*` y `SMTP_*` como variables disponibles para
-**Functions**. Aplica `npm run db:migrate` a la base de destino antes de publicar. Ejecuta
-`npm run db:seed` para una base nueva con las credenciales de administración de ese entorno.
+1. **Base de datos** (Neon u otro PostgreSQL): con `DATABASE_URL` apuntando a esa base, define
+   `ADMIN_EMAIL` y `ADMIN_PASSWORD` propios y ejecuta `npm run db:migrate` y `npm run db:seed`.
+   No ejecutes `db:seed:demo` en producción.
+2. **Netlify**: importa el repositorio **una sola vez**, sin *Base directory* ni *Package
+   directory*. El [`netlify.toml`](netlify.toml) de la raíz ya define el build
+   (`npm run build:netlify`), la carpeta publicada y las funciones.
+3. **Variables** (alcance *Functions*): `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`
+   (32+ caracteres), `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` y
+   `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`. Los enlaces de los correos
+   se derivan solos de la URL del sitio; define `WEB_URL` sólo si usas un dominio propio.
+4. **Verifica**: `/api/catalogo/especies` devuelve datos, puedes ingresar en `/ganadero` y
+   `/admin`, subir una foto (máx. 4 MB en Netlify) y recibir el correo de recuperación.
 
-Verifica primero `/api` y `/api/catalogo/especies` en la web. Después prueba ambos paneles, el
-envío de un correo de recuperación y una subida de foto. El límite en Netlify es 4 MB por foto.
-Las imágenes del demo se empaquetan en la web. Si hay registros que aún apuntan a `/uploads/…`,
-copia esos archivos a Cloudinary y actualiza sus URLs antes de publicar. La función
-`actualizar-bcv` se ejecuta cada hora en el deploy publicado.
-
-Consulta la [guía de despliegue y variables](docs/tecnico.md#despliegue-en-netlify).
+La función `actualizar-bcv` refresca la tasa cada hora. Más detalle en la
+[guía técnica](docs/tecnico.md#despliegue-en-netlify).
 
 ## Próximos pasos sugeridos
 

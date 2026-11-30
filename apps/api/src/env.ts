@@ -1,6 +1,9 @@
 import "dotenv/config"
 import { z } from "zod"
 
+/** Origen del sitio publicado: WEB_URL explícita o la variable `URL` que define Netlify. */
+const SITE_URL = (process.env.WEB_URL || process.env.URL)?.replace(/\/+$/, "")
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.coerce.number().default(4000),
@@ -12,10 +15,14 @@ const envSchema = z.object({
     .transform((v) => v.split(",").map((s) => s.trim()).filter(Boolean)),
   ADMIN_EMAIL: z.email().default("admin@ganadomarket.local"),
   ADMIN_PASSWORD: z.string().min(8).default("Admin1234!"),
-  /** URLs públicas de cada app (para los enlaces de los correos). */
-  WEB_URL: z.url().default("http://localhost:5173"),
-  GANADERO_URL: z.url().default("http://localhost:5174"),
-  ADMIN_URL: z.url().default("http://localhost:5175"),
+  /**
+   * URLs públicas de cada app (para los enlaces de los correos).
+   * En el sitio único de Netlify basta con la URL del sitio (Netlify la expone como `URL`):
+   * los paneles quedan en /ganadero y /admin. En desarrollo cada app tiene su puerto.
+   */
+  WEB_URL: z.url().default(SITE_URL ?? "http://localhost:5173"),
+  GANADERO_URL: z.url().default(SITE_URL ? `${SITE_URL}/ganadero` : "http://localhost:5174"),
+  ADMIN_URL: z.url().default(SITE_URL ? `${SITE_URL}/admin` : "http://localhost:5175"),
   /** SMTP opcional: sin SMTP_HOST los correos se imprimen en la consola (desarrollo). */
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().default(587),

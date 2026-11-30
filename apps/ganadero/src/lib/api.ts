@@ -7,13 +7,14 @@ export const MAX_FOTO_MB = import.meta.env.VITE_NETLIFY_DEPLOY === "true" ? MAX_
 export const api = createApiClient({
   tokenKey: "gm_ganadero_token",
   maxUploadMb: MAX_FOTO_MB,
-  onUnauthorized: () => window.location.assign("/login"),
+  onUnauthorized: () => window.location.assign(`${import.meta.env.BASE_URL}login`),
 })
 
 /** Sólo cuentas con rol "ganadero" (o admin) pueden entrar a este panel. */
 export const { AuthProvider, useAuth } = createAuth(api, "ganadero")
 
 /** URL del marketplace público, para enlazar "Ver anuncio publicado". */
+/** Marketplace público. En el sitio único es "" (misma raíz); en desarrollo, su puerto. */
 export const WEB_URL = import.meta.env.VITE_WEB_URL ?? "http://localhost:5173"
 
 export const useEspecies = () =>

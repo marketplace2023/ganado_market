@@ -84,7 +84,7 @@ export function AdminLayout() {
         navigate("/login")
       }}
       headerRight={
-        <a href={WEB_URL} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+        <a href={WEB_URL || "/"} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "ghost", size: "sm" })}>
           <span>Marketplace</span> <ExternalLink />
         </a>
       }

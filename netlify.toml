@@ -1,0 +1,16 @@
+# Sitio único de GanadoMarket en Netlify (importa el repositorio una sola vez, sin Base directory).
+#   /            marketplace público
+#   /ganadero/   panel del ganadero
+#   /admin/      panel de administración
+#   /api/*       API (Netlify Function)
+[build]
+  command = "npm run build:netlify"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NPM_FLAGS = "--include=dev"
+
+[functions]
+  directory = "apps/api/netlify/functions"
+  node_bundler = "esbuild"

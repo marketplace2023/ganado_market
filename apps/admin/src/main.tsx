@@ -20,6 +20,9 @@ import { SolicitudesPage } from "@/pages/solicitudes"
 import { SubastasPage } from "@/pages/subastas"
 import { UsuariosPage } from "@/pages/usuarios"
 
+/** "/" en desarrollo, "/admin" en el sitio único de Netlify. */
+const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/$/, "") || "/"
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 10_000, refetchOnWindowFocus: false, retry: 1 } },
 })
@@ -28,7 +31,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={ROUTER_BASENAME}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/recuperar" element={<RecuperarPage />} />

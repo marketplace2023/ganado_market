@@ -6,7 +6,9 @@ import { defineConfig } from "vite"
 const API = process.env.VITE_API_PROXY ?? "http://localhost:4000"
 
 // El frontend llama a /api/* y Vite lo reenvía al backend (en producción lo hace Netlify).
+// En el sitio único de Netlify este panel vive en /admin/ (VITE_BASE_PATH lo fija el build).
 export default defineConfig({
+  base: process.env.VITE_BASE_PATH ?? "/",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

@@ -1,8 +1,0 @@
-# En Netlify, Package directory = apps/ganadero y Base directory vacío.
-[build]
-  command = "npm run build:netlify -- ganadero"
-  publish = "apps/ganadero/dist"
-
-[build.environment]
-  NODE_VERSION = "22"
-  NPM_FLAGS = "--include=dev"

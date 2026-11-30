@@ -75,7 +75,7 @@ export function PanelLayout() {
       headerRight={
         <>
           <a
-            href={WEB_URL}
+            href={WEB_URL || "/"}
             target="_blank"
             rel="noreferrer"
             className={buttonVariants({ variant: "ghost", size: "sm" })}

@@ -1,8 +1,0 @@
-# En Netlify, Package directory = apps/admin y Base directory vacío.
-[build]
-  command = "npm run build:netlify -- admin"
-  publish = "apps/admin/dist"
-
-[build.environment]
-  NODE_VERSION = "22"
-  NPM_FLAGS = "--include=dev"

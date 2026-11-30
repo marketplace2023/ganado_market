@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 export const api = createApiClient({ tokenKey: "gm_token" })
 export const { AuthProvider, useAuth } = createAuth(api)
 
-/** URL del panel del ganadero (otra app del monorepo). */
+/** Panel del ganadero: "/ganadero" en el sitio único de Netlify; su puerto en desarrollo. */
 export const GANADERO_URL = import.meta.env.VITE_GANADERO_URL ?? "http://localhost:5174"
 
 export const useEspecies = () =>
