@@ -21,7 +21,7 @@ ganado-market/
 │   ├── shared/     Catálogos de Venezuela, enums, DTOs zod, tipos de respuesta, cliente HTTP
 │   └── ui/         shadcn/ui + layout de panel, formularios de auth, subida de fotos, logo
 ├── docker-compose.yml   Postgres local (puerto 5433)
-└── render.yaml          Blueprint del API para Render
+└── scripts/            Compilación de los tres sitios para Netlify
 ```
 
 ## Referencias y cómo se adaptaron a Venezuela
@@ -118,29 +118,36 @@ en la consola del API (útil en desarrollo). En producción configura `SMTP_*` y
   SPAs: `DashboardShell`, `AuthLayout`, `LoginForm` / `RegisterForm`, `FormField`, `StatusBadge`,
   `ImageUploader` y `createAuth`. Para añadir un componente shadcn:
   `npx shadcn@latest add <componente> -c apps/web`.
-- Cada frontend llama a `/api/*`. En desarrollo lo reenvía el proxy de Vite y en producción un
-  redirect de Netlify, igual que el admin de `marketplace-agro`. Así no hay CORS y el JWT viaja como
-  `Authorization: Bearer`.
+- Cada frontend llama a `/api/*`. Vite lo reenvía al servidor Node.js en desarrollo. En Netlify,
+  la web aloja la función de Hono y los paneles reenvían sus peticiones a ese sitio. El JWT viaja
+  como `Authorization: Bearer`.
 
 ## Despliegue
 
-Mismo esquema que `marketplace-agro`: **API → Render**, **BD → Neon**, **frontends → Netlify**
-(tres sitios). La diferencia es que los cuatro salen del mismo repositorio de GitHub.
+La web pública aloja el API de Hono en Netlify Functions. Ganadero y Administración conservan su
+propio sitio y consultan el mismo API. PostgreSQL puede estar en Neon y los archivos nuevos en Cloudinary.
 
-1. **Neon**: crea la base y ejecuta `npm run db:migrate` y `npm run db:seed` con `DATABASE_URL`
-   apuntando a Neon (mantén `?sslmode=require`).
-2. **Render**: *New → Blueprint* sobre este repo; `render.yaml` construye con
-   `turbo build --filter=api` y arranca `node apps/api/dist/index.js`. Completa `DATABASE_URL`,
-   `CORS_ORIGINS`, `WEB_URL` / `GANADERO_URL` / `ADMIN_URL`, el correo (`SMTP_*`) y, para fotos
-   persistentes, las variables `CLOUDINARY_*`.
-3. **Netlify** (un sitio por app): *Base directory* = `apps/web`, `apps/ganadero` o `apps/admin`.
-   En cada `netlify.toml`, reemplaza `REPLACE_WITH_API_URL` por la URL de Render. Define también
-   `VITE_GANADERO_URL` en `web` y `VITE_WEB_URL` en `ganadero` y `admin`, para que los enlaces
-   entre apps apunten a los dominios reales.
+Importa el repositorio tres veces en el **mismo equipo** de Netlify. Usa `apps/web`,
+`apps/ganadero` y `apps/admin` como **Package directory** de cada proyecto. Deja el **Base directory**
+sin configurar para que npm pueda instalar los workspaces desde la raíz.
 
-> **Fotos:** sin Cloudinary, el API guarda las imágenes en `apps/api/uploads/`. Sirve para
-> desarrollo, pero el disco de Render free es efímero y esas fotos se pierden en cada deploy.
-> En producción configura Cloudinary.
+| Proyecto | Variables de compilación |
+| --- | --- |
+| Web | `VITE_GANADERO_URL` con el origen HTTPS del panel ganadero. |
+| Ganadero y Administración | `NETLIFY_API_ORIGIN` con el origen HTTPS de la web pública, por ejemplo `https://tu-web.netlify.app`. `VITE_WEB_URL` puede apuntar a un dominio público distinto del que recibe las peticiones del API. |
+
+En el proyecto web, configura `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`,
+`WEB_URL`, `GANADERO_URL`, `ADMIN_URL`, `CLOUDINARY_*` y `SMTP_*` como variables disponibles para
+**Functions**. Aplica `npm run db:migrate` a la base de destino antes de publicar. Ejecuta
+`npm run db:seed` para una base nueva con las credenciales de administración de ese entorno.
+
+Verifica primero `/api` y `/api/catalogo/especies` en la web. Después prueba ambos paneles, el
+envío de un correo de recuperación y una subida de foto. El límite en Netlify es 4 MB por foto.
+Las imágenes del demo se empaquetan en la web. Si hay registros que aún apuntan a `/uploads/…`,
+copia esos archivos a Cloudinary y actualiza sus URLs antes de publicar. La función
+`actualizar-bcv` se ejecuta cada hora en el deploy publicado.
+
+Consulta la [guía de despliegue y variables](docs/tecnico.md#despliegue-en-netlify).
 
 ## Próximos pasos sugeridos
 

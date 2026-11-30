@@ -1,9 +1,12 @@
 import { useQuery } from "@tanstack/react-query"
-import { createApiClient, type Especie, type Finca } from "@workspace/shared"
+import { createApiClient, MAX_FOTO_MB_NETLIFY, type Especie, type Finca } from "@workspace/shared"
 import { createAuth } from "@workspace/ui/lib/auth"
+
+export const MAX_FOTO_MB = import.meta.env.VITE_NETLIFY_DEPLOY === "true" ? MAX_FOTO_MB_NETLIFY : 5
 
 export const api = createApiClient({
   tokenKey: "gm_ganadero_token",
+  maxUploadMb: MAX_FOTO_MB,
   onUnauthorized: () => window.location.assign("/login"),
 })
 

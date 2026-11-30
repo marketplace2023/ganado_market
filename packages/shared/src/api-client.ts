@@ -4,6 +4,8 @@
  * así no hay problemas de CORS y el token viaja como Bearer.
  */
 
+export const MAX_FOTO_MB_NETLIFY = 4
+
 export class ApiError extends Error {
   status: number
   errors: Record<string, string[]>
@@ -30,9 +32,10 @@ type ClientOptions = {
   /** Clave de localStorage donde se guarda el JWT (cada app usa la suya). */
   tokenKey: string
   onUnauthorized?: () => void
+  maxUploadMb?: number
 }
 
-export function createApiClient({ baseUrl = "/api", tokenKey, onUnauthorized }: ClientOptions) {
+export function createApiClient({ baseUrl = "/api", tokenKey, onUnauthorized, maxUploadMb }: ClientOptions) {
   const storage = typeof window !== "undefined" ? window.localStorage : undefined
 
   const token = {
@@ -100,7 +103,10 @@ export function createApiClient({ baseUrl = "/api", tokenKey, onUnauthorized }: 
     put: <T>(path: string, body: unknown) => request<T>("PUT", path, body),
     patch: <T>(path: string, body?: unknown) => request<T>("PATCH", path, body ?? {}),
     del: <T>(path: string) => request<T>("DELETE", path),
-    upload: (file: File) => {
+    upload: async (file: File) => {
+      if (maxUploadMb && file.size > maxUploadMb * 1024 * 1024) {
+        throw new ApiError(400, `La imagen supera ${maxUploadMb} MB`)
+      }
       const form = new FormData()
       form.append("file", file)
       return request<{ url: string }>("POST", "/media/upload", form)

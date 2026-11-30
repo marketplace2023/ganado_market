@@ -28,7 +28,7 @@ import { Fence } from "lucide-react"
 import { useMemo, useState, type FormEvent } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
-import { api, useEspecies, useFincas } from "@/lib/api"
+import { api, MAX_FOTO_MB, useEspecies, useFincas } from "@/lib/api"
 import { useSchemaForm } from "@/lib/form"
 
 type Values = {
@@ -299,7 +299,7 @@ function AnuncioForm({ id, existing, fincas }: { id?: string; existing?: Anuncio
               upload={async (file) => (await api.upload(file)).url}
               onError={toast.error}
             />
-            <p className="text-xs text-muted-foreground">Hasta 10 fotos (JPG, PNG o WebP, máx. 5 MB). La primera es la portada.</p>
+            <p className="text-xs text-muted-foreground">Hasta 10 fotos (JPG, PNG o WebP, máx. {MAX_FOTO_MB} MB). La primera es la portada.</p>
             <FormField label="Enlace a video (YouTube, Drive…)" error={errors.videoUrl}>
               <Input type="url" {...bind("videoUrl")} placeholder="https://" />
             </FormField>

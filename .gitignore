@@ -21,6 +21,7 @@ uploads/
 
 # turbo
 .turbo
+.netlify/
 
 # Editor directories and files
 .vscode/*

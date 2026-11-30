@@ -34,9 +34,8 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env)
 
 if (!parsed.success) {
-  console.error("Variables de entorno inválidas:")
-  console.error(z.flattenError(parsed.error).fieldErrors)
-  process.exit(1)
+  const fields = Object.keys(z.flattenError(parsed.error).fieldErrors).join(", ")
+  throw new Error(`Variables de entorno inválidas: ${fields}`)
 }
 
 export const env = parsed.data

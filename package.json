@@ -10,6 +10,7 @@
     "dev:ganadero": "turbo dev --filter=ganadero --filter=api",
     "dev:admin": "turbo dev --filter=admin --filter=api",
     "build": "turbo build",
+    "build:netlify": "node scripts/build-netlify.mjs",
     "lint": "turbo lint",
     "format": "turbo format",
     "typecheck": "turbo typecheck",

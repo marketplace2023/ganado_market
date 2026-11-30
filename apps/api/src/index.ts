@@ -1,9 +1,9 @@
 import { serve } from "@hono/node-server"
-import { app } from "#app.ts"
+import { createApp } from "#app.ts"
 import { env } from "#env.ts"
 import { getPublicSettings } from "#modules/catalogo/settings.ts"
 
-const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
+const server = serve({ fetch: createApp().fetch, port: env.PORT }, (info) => {
   console.log(`API ganadera escuchando en http://localhost:${info.port}`)
 })
 

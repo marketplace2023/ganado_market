@@ -7,7 +7,7 @@ import { denunciasRoutes } from "#modules/denuncias/routes.ts"
 import { favoritosRoutes } from "#modules/favoritos/routes.ts"
 import { fincasRoutes } from "#modules/fincas/routes.ts"
 import { ganaderoRoutes } from "#modules/ganadero/routes.ts"
-import { mediaRoutes } from "#modules/media/routes.ts"
+import { createMediaRoutes } from "#modules/media/routes.ts"
 import { serviciosRoutes } from "#modules/servicios/routes.ts"
 import { solicitudesRoutes } from "#modules/solicitudes/routes.ts"
 import { errorHandler } from "#modules/shared/http/errors.ts"
@@ -18,44 +18,43 @@ import { cors } from "hono/cors"
 import { logger } from "hono/logger"
 import { fileURLToPath } from "node:url"
 
-export const app = new Hono()
+export function createApp({ netlify = false } = {}) {
+  const app = new Hono({ strict: false }).basePath(netlify ? "/api" : "/")
 
-app.use(
-  "*",
-  cors({
-    origin: env.CORS_ORIGINS,
-    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Authorization"],
-  })
-)
-if (env.NODE_ENV !== "test") app.use("*", logger())
+  app.use(
+    "*",
+    cors({
+      origin: env.CORS_ORIGINS,
+      allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+      allowHeaders: ["Content-Type", "Authorization"],
+    })
+  )
+  if (env.NODE_ENV !== "test") app.use("*", logger())
 
-// Fotos subidas en disco (fallback de desarrollo cuando no hay Cloudinary)
-app.use("/uploads/*", serveStatic({ root: "./" }))
-app.use(
-  "/demo-images/*",
-  serveStatic({ root: fileURLToPath(new URL("../assets", import.meta.url)) })
-)
+  // Netlify despliega las imágenes de demo como archivos estáticos del sitio web.
+  if (!netlify) {
+    app.use("/uploads/*", serveStatic({ root: "./" }))
+    app.use(
+      "/demo-images/*",
+      serveStatic({ root: fileURLToPath(new URL("../assets", import.meta.url)) })
+    )
+  }
 
-app.get("/", (c) => c.json({ status: "ok", service: "ganado-market-api" }))
+  app.get("/", (c) => c.json({ status: "ok", service: "ganado-market-api" }))
+  app.route("/auth", authRoutes)
+  app.route("/catalogo", catalogoRoutes)
+  app.route("/anuncios", anunciosRoutes)
+  app.route("/fincas", fincasRoutes)
+  app.route("/subastas", subastasRoutes)
+  app.route("/servicios", serviciosRoutes)
+  app.route("/solicitudes", solicitudesRoutes)
+  app.route("/denuncias", denunciasRoutes)
+  app.route("/favoritos", favoritosRoutes)
+  app.route("/media", createMediaRoutes(netlify))
+  app.route("/ganadero", ganaderoRoutes)
+  app.route("/admin", adminRoutes)
 
-// Público + comprador
-app.route("/auth", authRoutes)
-app.route("/catalogo", catalogoRoutes)
-app.route("/anuncios", anunciosRoutes)
-app.route("/fincas", fincasRoutes)
-app.route("/subastas", subastasRoutes)
-app.route("/servicios", serviciosRoutes)
-app.route("/solicitudes", solicitudesRoutes)
-app.route("/denuncias", denunciasRoutes)
-app.route("/favoritos", favoritosRoutes)
-app.route("/media", mediaRoutes)
-
-// Panel ganadero
-app.route("/ganadero", ganaderoRoutes)
-
-// Panel administrador
-app.route("/admin", adminRoutes)
-
-app.notFound((c) => c.json({ message: "Ruta no encontrada" }, 404))
-app.onError(errorHandler)
+  app.notFound((c) => c.json({ message: "Ruta no encontrada" }, 404))
+  app.onError(errorHandler)
+  return app
+}

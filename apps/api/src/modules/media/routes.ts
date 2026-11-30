@@ -1,12 +1,12 @@
 import { env } from "#env.ts"
 import { authRequired, type AppEnv } from "#modules/shared/http/auth.ts"
-import { badRequest } from "#modules/shared/http/errors.ts"
+import { badRequest, HttpError } from "#modules/shared/http/errors.ts"
+import { MAX_FOTO_MB_NETLIFY } from "@workspace/shared"
 import { createHash, randomUUID } from "node:crypto"
 import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { Hono } from "hono"
 
-const MAX_BYTES = 5 * 1024 * 1024
 const ALLOWED = new Map([
   ["image/jpeg", "jpg"],
   ["image/png", "png"],
@@ -32,7 +32,7 @@ async function uploadToCloudinary(file: File) {
   form.append("signature", signature)
   const res = await fetch(
     `https://api.cloudinary.com/v1_1/${env.CLOUDINARY_CLOUD_NAME}/image/upload`,
-    { method: "POST", body: form }
+    { method: "POST", body: form, signal: AbortSignal.timeout(18_000) }
   )
   if (!res.ok) throw new Error(`Cloudinary respondió ${res.status}: ${await res.text()}`)
   const data = (await res.json()) as { secure_url: string }
@@ -47,16 +47,22 @@ async function uploadToDisk(file: File, ext: string) {
   return `/uploads/${name}`
 }
 
-export const mediaRoutes = new Hono<AppEnv>()
+export function createMediaRoutes(netlify: boolean) {
+  const routes = new Hono<AppEnv>()
+  const maxMb = netlify ? MAX_FOTO_MB_NETLIFY : 5
 
-mediaRoutes.post("/upload", authRequired, async (c) => {
-  const body = await c.req.parseBody()
-  const file = body.file
-  if (!(file instanceof File)) throw badRequest("Adjunta una imagen en el campo 'file'")
-  const ext = ALLOWED.get(file.type)
-  if (!ext) throw badRequest("Formato no permitido (usa JPG, PNG o WebP)")
-  if (file.size > MAX_BYTES) throw badRequest("La imagen supera 5 MB")
+  routes.post("/upload", authRequired, async (c) => {
+    const body = await c.req.parseBody()
+    const file = body.file
+    if (!(file instanceof File)) throw badRequest("Adjunta una imagen en el campo 'file'")
+    const ext = ALLOWED.get(file.type)
+    if (!ext) throw badRequest("Formato no permitido (usa JPG, PNG o WebP)")
+    if (file.size > maxMb * 1024 * 1024) throw badRequest(`La imagen supera ${maxMb} MB`)
 
-  const url = cloudinaryEnabled() ? await uploadToCloudinary(file) : await uploadToDisk(file, ext)
-  return c.json({ url }, 201)
-})
+    if (cloudinaryEnabled()) return c.json({ url: await uploadToCloudinary(file) }, 201)
+    if (netlify) throw new HttpError(503, "El almacenamiento de fotos no está configurado")
+    return c.json({ url: await uploadToDisk(file, ext) }, 201)
+  })
+
+  return routes
+}

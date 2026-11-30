@@ -419,19 +419,22 @@ npm run dev
 | Grupo | Variables | Uso |
 | --- | --- | --- |
 | Conexión y sesión | `DATABASE_URL`, `JWT_SECRET` | Obligatorios. El secreto tiene mínimo 32 caracteres. `sslmode=disable` desactiva TLS para la conexión local. |
-| Proceso HTTP | `NODE_ENV`, `PORT`, `CORS_ORIGINS` | Modo, puerto por defecto 4000 y orígenes separados por coma. |
+| Proceso HTTP | `NODE_ENV`, `PORT`, `CORS_ORIGINS` | Configurar `production` en Functions. `PORT` se usa en el servidor Node local, con 4000 por defecto. `CORS_ORIGINS` acepta orígenes separados por coma para llamadas directas desde otros dominios. |
 | Cuenta inicial | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Semilla administrativa. Configurar valores propios para el entorno de destino. |
 | Enlaces de recuperación | `WEB_URL`, `GANADERO_URL`, `ADMIN_URL` | Origen público que recibe el enlace de recuperación. |
 | Correo | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Parámetros de entrega y remitente. |
-| Archivos | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Las tres variables habilitan Cloudinary. |
-| Proxies y enlaces web | `VITE_API_PROXY`, `VITE_GANADERO_URL`, `VITE_WEB_URL` | `VITE_API_PROXY` se lee del entorno del proceso de Vite. Las otras variables enlazan las aplicaciones entre sí. |
+| Archivos | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Las tres variables habilitan subidas persistentes en Netlify. |
+| Proxies y enlaces web | `VITE_API_PROXY`, `NETLIFY_API_ORIGIN`, `VITE_GANADERO_URL`, `VITE_WEB_URL` | Vite usa `VITE_API_PROXY` en desarrollo. La compilación de Netlify genera las reescrituras de los paneles desde `NETLIFY_API_ORIGIN`. Las otras variables enlazan las aplicaciones entre sí. |
 
-### Despliegue previsto
+### Despliegue en Netlify
 
-1. Aprovisionar la base PostgreSQL, por ejemplo en Neon. Aplicar `db:migrate` con la conexión del entorno y ejecutar el seed base para una instalación nueva.
-2. Desplegar el API con [render.yaml](../render.yaml), que compila con Turbo e inicia `node apps/api/dist/index.js`. Configurar los secretos y las URLs. El blueprint actual separa el paso de migración de la compilación.
-3. Desplegar los tres frontends con sus respectivos archivos Netlify. Sustituir `REPLACE_WITH_API_URL`, conservar las reescrituras de `/api/*` y `/uploads/*` antes de la regla general del router, y configurar los enlaces entre sitios. [Web](../apps/web/netlify.toml) · [Ganadero](../apps/ganadero/netlify.toml) · [Administración](../apps/admin/netlify.toml)
-4. Verificar el estado HTTP, una lectura que consulte la base, la sesión y las URLs de imágenes. Para imágenes subidas en producción usar almacenamiento persistente.
+La [función API](../apps/api/netlify/functions/api.mjs) pasa la solicitud a Hono y expone la aplicación en `/api` y `/api/*`. La web publica las imágenes del demo como archivos estáticos en `/api/demo-images/`. La [función programada de BCV](../apps/api/netlify/functions/actualizar-bcv.mjs) revisa la tasa cada hora en el deploy publicado y conserva el modo manual. El build web compila el API a JavaScript con tsup antes de empaquetar las funciones. En desarrollo, `npm run dev` inicia el mismo árbol de rutas con el servidor Node.js y el proxy de Vite. [Enrutamiento de funciones](https://docs.netlify.com/build/functions/configuration/#routing) · [Funciones programadas](https://docs.netlify.com/build/functions/scheduled-functions/)
+
+1. Aprovisionar PostgreSQL, por ejemplo en Neon. Aplicar `npm run db:migrate` con `DATABASE_URL` del entorno de destino. Ejecutar `npm run db:seed` para una base nueva. En Netlify usar una conexión agrupada de Neon si está disponible. Si el proveedor requiere una conexión directa para migrar, usarla para la migración y reservar la agrupada para Functions.
+2. Importar los tres proyectos en el mismo equipo de Netlify. Elegir su **Package directory** y dejar vacío el **Base directory**. Los archivos de configuración definen el comando y el directorio de publicación desde la raíz del monorepo. [Web](../apps/web/netlify.toml) · [Ganadero](../apps/ganadero/netlify.toml) · [Administración](../apps/admin/netlify.toml)
+3. En el proyecto web, configurar `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, las tres URLs públicas, Cloudinary y SMTP. Restringir los secretos al alcance **Functions** cuando Netlify permita elegir alcances. Mantener el mismo secreto JWT para conservar la validez de las sesiones si se reutiliza la base. El archivo `.env` local sirve para pruebas. [Variables de Netlify Functions](https://docs.netlify.com/build/functions/environment-variables/)
+4. En la compilación de la web configurar `VITE_GANADERO_URL`. En las compilaciones de Ganadero y Administración configurar `NETLIFY_API_ORIGIN` con el origen HTTPS de la web pública. El script [build-netlify.mjs](../scripts/build-netlify.mjs) genera las reescrituras de los paneles antes del fallback de React Router. Usar `VITE_WEB_URL` si los enlaces deben ir a otro dominio público. [Reescrituras de Netlify](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/)
+5. Probar `/api`, `/api/catalogo/especies` y una foto demo. Iniciar sesión en ambos paneles, probar una subida y verificar la recepción de un correo de recuperación. En Netlify la subida está limitada a 4 MB por archivo por el límite de solicitudes binarias. Si hay registros existentes con rutas `/uploads/`, transferir los archivos a Cloudinary y actualizar las referencias antes del cambio. [Límites de funciones](https://docs.netlify.com/build/functions/configuration/#default-values)
 
 ### Historial de migraciones
 

@@ -8,7 +8,7 @@ const UA = "GanadoMarket/1.0 (+tasa BCV)"
 async function fromDolarApi(): Promise<number> {
   const res = await fetch("https://ve.dolarapi.com/v1/dolares/oficial", {
     headers: { "User-Agent": UA },
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(7_000),
   })
   if (!res.ok) throw new Error(`dolarapi ${res.status}`)
   const data = (await res.json()) as { promedio?: number | null; venta?: number | null }
@@ -20,7 +20,7 @@ async function fromDolarApi(): Promise<number> {
 async function fromBcv(): Promise<number> {
   const res = await fetch("https://www.bcv.org.ve/", {
     headers: { "User-Agent": UA },
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(10_000),
   })
   if (!res.ok) throw new Error(`bcv ${res.status}`)
   const html = await res.text()

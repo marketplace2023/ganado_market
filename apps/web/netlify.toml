@@ -1,22 +1,12 @@
-# Sitio público. En Netlify: Base directory = apps/web
-# Reemplaza REPLACE_WITH_API_URL por la URL del API en Render (ej. https://ganado-market-api.onrender.com)
+# En Netlify, Package directory = apps/web y Base directory vacío.
 [build]
-  command = "cd ../.. && npm ci && npx turbo build --filter=web"
-  publish = "dist"
+  command = "npm run build:netlify -- web"
+  publish = "apps/web/dist"
 
-[[redirects]]
-  from = "/api/*"
-  to = "REPLACE_WITH_API_URL/:splat"
-  status = 200
-  force = true
+[build.environment]
+  NODE_VERSION = "22"
+  NPM_FLAGS = "--include=dev"
 
-[[redirects]]
-  from = "/uploads/*"
-  to = "REPLACE_WITH_API_URL/uploads/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+[functions]
+  directory = "apps/api/netlify/functions"
+  node_bundler = "esbuild"

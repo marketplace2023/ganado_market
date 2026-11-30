@@ -20,6 +20,10 @@ type Mail = { to: string; subject: string; text: string; html: string }
 export async function sendMail(mail: Mail) {
   const t = getTransporter()
   if (!t) {
+    if (env.NODE_ENV === "production") {
+      console.warn("Configura SMTP para enviar correos de GanadoMarket.")
+      return
+    }
     console.log(`\n✉️  [correo sin SMTP] Para: ${mail.to}\n   Asunto: ${mail.subject}\n   ${mail.text}\n`)
     return
   }
